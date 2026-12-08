@@ -284,17 +284,19 @@ st.set_page_config(
     layout="centered"
 )
 
-MODEL_PATH = Path(__file__).parent / "chess_extra_trees_model.joblib"
+from huggingface_hub import hf_hub_download
+
+MODEL_REPO = "Emanyyyy/chess-extra-trees-model"
+MODEL_FILE = "chess_extra_trees_model.joblib"
 CLASS_NAMES = ["Black Winning", "Balanced", "White Winning"]
 
 @st.cache_resource
 def load_model():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            "Model file not found. Keep chess_extra_trees_model.joblib "
-            "in the same folder as app.py."
-        )
-    return joblib.load(MODEL_PATH)
+    model_path = hf_hub_download(
+        repo_id=MODEL_REPO,
+        filename=MODEL_FILE
+    )
+    return joblib.load(model_path)
 
 # Cell 4 — Improved feature extraction (the second method)
 
