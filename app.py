@@ -1,5 +1,7 @@
 import streamlit as st
-
+from stchess import board
+import chess
+from stchess import DEFAULT_FEN
 # ================= PROFESSIONAL CHESS DASHBOARD =================
 
 st.markdown("""
