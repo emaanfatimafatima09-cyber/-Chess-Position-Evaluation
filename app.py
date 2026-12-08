@@ -1,7 +1,5 @@
 import streamlit as st
-from stchess import board
-import chess
-from stchess import DEFAULT_FEN
+
 # ================= PROFESSIONAL CHESS DASHBOARD =================
 
 st.markdown("""
@@ -292,13 +290,6 @@ MODEL_REPO = "Emanyyyy/chess-extra-trees-model"
 MODEL_FILE = "chess_extra_trees_model.joblib"
 CLASS_NAMES = ["Black Winning", "Balanced", "White Winning"]
 
-@st.cache_resource
-def load_model():
-    model_path = hf_hub_download(
-        repo_id=MODEL_REPO,
-        filename=MODEL_FILE
-    )
-    return joblib.load(model_path)
 
 # Cell 4 — Improved feature extraction (the second method)
 
