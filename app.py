@@ -1,4 +1,278 @@
 import streamlit as st
+# ================= PROFESSIONAL CHESS DASHBOARD =================
+
+st.markdown("""
+<style>
+.stApp {
+    background: #101827;
+    color: #F5F5F5;
+}
+
+[data-testid="stSidebar"] {
+    background: #172438;
+}
+
+[data-testid="stSidebar"] * {
+    color: #E8EDF5;
+}
+
+.main-title {
+    color: #E5BD58;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: #AAB6C8;
+    font-size: 14px;
+}
+
+.section-card {
+    background: #1B2A40;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #34445C;
+    margin-bottom: 15px;
+}
+
+.metric-card {
+    background: #1B2A40;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #34445C;
+    text-align: center;
+}
+
+.metric-title {
+    color: #AAB6C8;
+    font-size: 13px;
+}
+
+.metric-value {
+    color: #E5BD58;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.stTextArea textarea {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 2px solid #D4AF37 !important;
+    border-radius: 10px !important;
+}
+
+.stButton button {
+    background: #D4AF37;
+    color: #101827;
+    border-radius: 9px;
+    border: none;
+    font-weight: bold;
+    width: 100%;
+    height: 45px;
+}
+
+.stButton button:hover {
+    background: #F0CE69;
+    color: #101827;
+}
+
+h2, h3 {
+    color: #E5BD58 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# SIDEBAR
+with st.sidebar:
+    st.markdown("# ♟ CHESS AI")
+    st.caption("INTELLIGENT CHESS ANALYSIS")
+    st.divider()
+
+    page = st.radio(
+        "NAVIGATION",
+        ["Dashboard", "Position Analysis", "Model Information", "About Project"]
+    )
+
+    st.divider()
+    st.markdown("### MODEL STATUS")
+    st.success("ExtraTrees Model Ready")
+    st.caption("834 Input Features")
+    st.caption("Machine Learning Project")
+
+
+# HEADER
+st.markdown(
+    '<div class="main-title">♟ Chess Position Evaluation</div>',
+    unsafe_allow_html=True
+)
+st.markdown(
+    '<div class="subtitle">AI-Powered Chess Position Analysis and Prediction</div>',
+    unsafe_allow_html=True
+)
+
+st.divider()
+
+
+# DASHBOARD PAGE
+if page == "Dashboard":
+
+    col1, col2 = st.columns([1.1, 1])
+
+    with col1:
+        st.image(
+            "https://images.unsplash.com/photo-1586165368502-1bad197a6461",
+            use_container_width=True
+        )
+
+    with col2:
+        st.markdown("### Welcome to Chess AI")
+        st.write(
+            "Analyze chess positions using a trained "
+            "ExtraTrees Machine Learning Classifier."
+        )
+
+        st.markdown("""
+        <div class="section-card">
+            <h3>♟ AI Prediction System</h3>
+            <p>Black Winning</p>
+            <p>Balanced Position</p>
+            <p>White Winning</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("### Project Overview")
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.markdown("""
+        <div class="metric-card">
+        <div class="metric-title">ML Algorithm</div>
+        <div class="metric-value">ExtraTrees</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c2:
+        st.markdown("""
+        <div class="metric-card">
+        <div class="metric-title">Input Features</div>
+        <div class="metric-value">834</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c3:
+        st.markdown("""
+        <div class="metric-card">
+        <div class="metric-title">Prediction Classes</div>
+        <div class="metric-value">3</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# POSITION ANALYSIS PAGE
+elif page == "Position Analysis":
+
+    st.markdown("### ♜ Analyze Your Chess Position")
+    st.write("Enter a complete FEN string to get an AI prediction.")
+
+    fen = st.text_area(
+        "FEN Position",
+        value="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        height=100
+    )
+
+    if st.button("♟ Evaluate Position", type="primary"):
+
+        try:
+            model = load_model()
+            features = extract_features(fen.strip())
+
+            if len(features) != 834:
+                st.error(
+                    f"Expected 834 features, got {len(features)}."
+                )
+
+            else:
+                input_data = features.reshape(1, -1)
+                prediction = int(model.predict(input_data)[0])
+                predicted_label = CLASS_NAMES[prediction]
+
+                probabilities = model.predict_proba(input_data)[0]
+
+                st.divider()
+                st.markdown("### Prediction Result")
+
+                st.success(f"Predicted Position: {predicted_label}")
+
+                st.markdown("### Class Probability Analysis")
+
+                for class_index, probability in zip(
+                    model.classes_, probabilities
+                ):
+                    label = CLASS_NAMES[int(class_index)]
+
+                    st.write(
+                        f"**{label}: {probability * 100:.2f}%**"
+                    )
+                    st.progress(float(probability))
+
+        except ValueError as error:
+            st.error(f"Invalid FEN position: {error}")
+
+        except FileNotFoundError as error:
+            st.error(str(error))
+
+        except Exception as error:
+            st.error(f"Prediction failed: {error}")
+
+
+# MODEL INFORMATION PAGE
+elif page == "Model Information":
+
+    st.markdown("### Model Details")
+
+    st.markdown("""
+    <div class="section-card">
+        <h3>ExtraTrees Classifier</h3>
+        <p>Model Type: Supervised Machine Learning</p>
+        <p>Algorithm: Tuned ExtraTrees Classifier</p>
+        <p>Input Features: 834</p>
+        <p>Output Classes: 3</p>
+        <p>Prediction Method: Classification</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info(
+        "The model predicts chess position categories "
+        "using features extracted from FEN notation."
+    )
+
+
+# ABOUT PROJECT PAGE
+elif page == "About Project":
+
+    st.markdown("### About This Project")
+
+    st.markdown("""
+    <div class="section-card">
+        <h3>Chess Position Evaluation Using Machine Learning</h3>
+        <p>
+        This project uses a trained ExtraTrees Classifier
+        to evaluate chess positions.
+        </p>
+        <p>Developed using Python, Streamlit, NumPy and Scikit-learn.</p>
+        <p>Three prediction categories:</p>
+        <p>♟ Black Winning</p>
+        <p>♟ Balanced</p>
+        <p>♟ White Winning</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+st.divider()
+st.caption("Chess AI | Tuned ExtraTrees Classifier | 834 Input Features")
+
 import numpy as np
 import joblib
 import chess
